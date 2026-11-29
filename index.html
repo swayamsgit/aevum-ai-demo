@@ -1,112 +1,323 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aevum AI demo | live battery intelligence</title>
-<link rel="icon" href="favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#0D1117;--steel:#8D99A6;--air:#CFE3F2;--ember:#FF5B2E;--tx:#EAF0F6;--line:#222b35;--card:#11171f;--ok:#4ade80;--warn:#fbbf24;--bad:#ff5b2e}
-*{box-sizing:border-box;margin:0}body{background:var(--ink);color:var(--tx);font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit}
-nav{display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);position:sticky;top:0;background:#0D1117ee;backdrop-filter:blur(10px);z-index:20}
-nav b{letter-spacing:.3em;font-size:17px}nav a{color:var(--steel);text-decoration:none;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-left:22px}nav a:hover{color:var(--ember)}
-.wrap{max-width:1280px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 60px}
-.eyebrow{font-size:12px;color:var(--ember);letter-spacing:.18em;text-transform:uppercase;font-weight:500}
-h1{font-size:clamp(30px,4.4vw,56px);line-height:1;letter-spacing:-.01em;margin:10px 0 12px}h1 span{color:var(--ember)}
-.sub{color:#aab6c2;max-width:760px}
-.sim{display:flex;gap:12px;align-items:flex-start;margin:20px 0;border:1px solid #5a3a12;background:#2a1d0a;color:#f5d08a;border-radius:12px;padding:12px 16px;font-size:14px}
-.sim b{color:#ffd98a;letter-spacing:.12em;font-size:11px;text-transform:uppercase;white-space:nowrap;padding-top:2px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
-.btn{border:1px solid #2c3641;background:transparent;color:var(--tx);padding:10px 16px;border-radius:10px;font:500 12px "Space Grotesk";letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-.btn:hover{border-color:var(--ember)}.btn.pri{background:var(--ember);color:var(--ink);border-color:var(--ember);font-weight:700}.btn.on{border-color:var(--ember);color:var(--ember)}
-.btn.f{border-color:#4a2a20}
-.lab{font-size:11px;color:var(--steel);letter-spacing:.14em;text-transform:uppercase;margin-right:2px}
-.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.25fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
-@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
-.card h3{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--steel);font-weight:500;margin-bottom:10px}
-.big{font-size:clamp(26px,3vw,38px);font-weight:700;letter-spacing:-.02em;line-height:1}.big small{font-size:13px;color:var(--steel);font-weight:500;letter-spacing:0;text-transform:none;margin-left:4px}
-.card p.n{font-size:12px;color:var(--steel);margin-top:6px}
-canvas{width:100%;height:150px;display:block}
-.status{display:flex;align-items:center;gap:14px}.dot{width:16px;height:16px;border-radius:50%;background:var(--ok);box-shadow:0 0 14px var(--ok);flex:none}
-.prob{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;font-size:12px;margin:5px 0;color:#aab6c2}.prob i{display:block;height:8px;border-radius:4px;background:#1c2530;overflow:hidden}.prob i b{display:block;height:100%;background:var(--steel);width:0}
-.cmp{display:grid;grid-template-columns:100px 1fr 62px;gap:10px;align-items:center;font-size:13px;margin:8px 0}.cmp i{display:block;height:14px;border-radius:7px;background:#1c2530;overflow:hidden}.cmp i b{display:block;height:100%;width:0;transition:width .15s}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI demo | AEVUM</title>
+<meta name="description" content="A working demo of the Aevum AI layer: fuel and range estimation and fault classification, on simulated data.">
+<meta property="og:title" content="How Aevum works"><meta property="og:description" content="The chemistry, hardware, AI-enabled IoT and swap network behind Aevum."><meta property="og:image" content="https://aevum-energy.pages.dev/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg"><meta name="theme-color" content="#0D1117">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>:root{--ink:#0D1117;--steel:#8D99A6;--air:#CFE3F2;--ember:#FF5B2E;--bg:#0D1117;--tx:#EAF0F6;--mute:#8D99A6;--line:#222b35;--card:rgba(17,23,31,.86)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--tx);font-family:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.mono,.eyebrow,.tag,th,.num,small,.hint,.ctl .btn,.mq{font-family:"Space Grotesk",ui-sans-serif,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s}
+body.model-on #gl{opacity:1}
+.glow{position:fixed;inset:0;z-index:0;background:radial-gradient(55vw 55vh at 78% 35%,rgba(207,227,242,.07),transparent 70%),radial-gradient(35vw 35vh at 8% 100%,rgba(255,91,46,.07),transparent 70%);pointer-events:none}
+.grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:repeating-linear-gradient(0deg,rgba(141,153,166,.09) 0 1px,transparent 1px 6px);opacity:.5;mask-image:radial-gradient(80% 70% at 30% 30%,#000,transparent)}
+nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px clamp(20px,5vw,64px);backdrop-filter:blur(12px);background:linear-gradient(#0D1117dd,#0D111700)}
+.lock{display:flex;align-items:center;gap:12px;color:var(--tx);text-decoration:none}
+.lock svg{height:30px;width:auto;display:block}
+.lock b{font-weight:600;letter-spacing:.3em;font-size:18px;padding-left:.1em}
+nav div a{color:var(--steel);text-decoration:none;font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-left:26px;transition:color .2s}
+nav div a:hover{color:var(--ember)}
+.bar{position:fixed;top:0;left:0;height:2px;width:calc(var(--p,0)*100%);background:var(--ember);z-index:11}
+main{position:relative;z-index:2}
+section{min-height:100vh;display:flex;align-items:center;padding:110px clamp(20px,5vw,64px) 80px}
+.col{max-width:540px}
+.wide{max-width:1100px;width:100%}
+.eyebrow{font-size:12px;color:var(--ember);margin-bottom:18px;font-weight:500}
+h1{font-size:clamp(44px,9vw,148px);line-height:.92;letter-spacing:.01em;font-weight:700}
+h1 span{color:var(--ember)}
+h2{font-size:clamp(30px,4.2vw,56px);line-height:1.04;letter-spacing:-.01em;font-weight:700;margin-bottom:18px}
+h4{font-weight:600}
+p.lead{font-size:clamp(17px,1.5vw,21px);color:#aab6c2;margin-top:28px;max-width:560px}
+p{color:#aab6c2}
+.btns{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+.btn{border:1px solid #2c3641;background:transparent;color:var(--tx);padding:13px 24px;border-radius:12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer;font-family:inherit;font-weight:500;transition:transform .2s,background .2s,border-color .2s}
+.btn.pri{background:var(--ember);color:var(--ink);border-color:var(--ember);font-weight:700}
+.btn:hover{transform:translateY(-2px);border-color:var(--ember)}
+.btn.pri:hover{background:#ff7048}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;backdrop-filter:blur(14px);transition:border-color .25s,transform .25s}
+.card:hover{border-color:var(--ember);transform:translateY(-3px)}
+#hero{position:relative;overflow:hidden}
+#hero .wide{position:relative;z-index:2}
+.heromark{position:absolute;right:clamp(-60px,2vw,40px);top:50%;transform:translateY(-46%);width:min(46vw,560px);opacity:.95;z-index:1;pointer-events:none}
+.heromark .sp{transform-origin:center;transform-box:fill-box;animation:sp 3.2s ease-in-out infinite}
+@keyframes sp{0%,100%{transform:translateY(0) rotate(45deg) scale(1)}50%{transform:translateY(-10px) rotate(45deg) scale(1.15)}}
+.heromark .lp{animation:fold 1.4s cubic-bezier(.2,.8,.2,1) both}
+.heromark .rp{animation:fold 1.4s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fold{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.vals{display:flex;gap:10px;flex-wrap:wrap;margin-top:40px}
+.vals span{background:var(--ember);color:var(--ink);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:9px 16px;border-radius:10px}
+.mq{position:relative;z-index:2;overflow:hidden;background:var(--ember);color:var(--ink);white-space:nowrap;font-size:12px;font-weight:700;padding:14px 0}
+.mq div{display:inline-block;animation:mq 34s linear infinite}
+.mq i{font-style:normal;margin:0 26px;font-size:9px;vertical-align:2px}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* light sections */
+.air{background:radial-gradient(60vw 50vh at 20% 0%,#e9f2f9,transparent 70%),var(--air);color:var(--ink)}
+.air p,.air p.lead{color:#3a4654}
+.air h2{color:var(--ink)}
+.air .eyebrow{color:#d8431a}
+.air .card{background:#fff;border:1px solid #c0d2e0;backdrop-filter:none;color:var(--ink)}
+.air .card:hover{border-color:var(--ember)}
+.air .card p,.air .card span{color:#4b5866}
+.alu{background:repeating-linear-gradient(90deg,rgba(13,17,23,0) 0 1px,rgba(13,17,23,.045) 1px 2px),linear-gradient(180deg,#dfe4ea,#c5ccd5 55%,#d9dee5);color:var(--ink)}
+.alu p{color:#2f3a46}
+.alu h2{color:var(--ink)}
+.alu .eyebrow{color:#c93a12}
+.alu .card{background:rgba(255,255,255,.82);border:1px solid #b4bec9;backdrop-filter:none;color:var(--ink)}
+.alu .card:hover{border-color:var(--ember)}
+.alu .card p{color:#4b5866}
+.alu small{color:#c93a12}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:30px}
+.facts .card b{display:block;font-size:clamp(40px,5vw,64px);letter-spacing:-.03em;line-height:1;margin-bottom:10px;color:var(--ink)}
+.facts .card b::after{content:"";display:inline-block;width:.2em;height:.2em;background:var(--ember);transform:rotate(45deg);margin-left:.2em;vertical-align:.3em}
+.facts .card span{font-size:13px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pair .card{padding:16px 18px}.pair h4{font-size:15px;margin-bottom:4px}.pair p{font-size:13px}
+.stack{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:30px}
+.stack .card h4{font-size:17px;margin-bottom:10px}.stack li{font-size:14px;color:var(--steel);margin:5px 0 0 16px}
+.stack .card:first-child{grid-column:1/-1;background:var(--ember);border-color:var(--ember)}
+.stack .card:first-child h4,.stack .card:first-child li{color:var(--ink)}
+.stack .card:first-child li{font-weight:500}
+.step{display:flex;gap:18px;align-items:flex-start}
+.num{font-size:13px;color:var(--ember);padding-top:10px;min-width:34px;font-weight:700}
+.tag{display:inline-block;font-size:11px;color:var(--steel);border:1px solid #2c3641;border-radius:999px;padding:5px 12px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:18px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;color:var(--steel);font-weight:500}
+td:first-child{color:var(--steel);width:34%}td:last-child{color:var(--tx)}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+.road .card small{font-size:11px;font-weight:700}
+.road h4{margin:8px 0;font-size:18px}.road p{font-size:13px}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px}
+.team .card{padding:20px 22px}.team b{display:block;font-size:18px}.team span{font-size:13px;color:var(--steel)}
+.ctl{position:fixed;right:clamp(16px,4vw,48px);bottom:22px;z-index:9;display:flex;gap:8px;opacity:0;pointer-events:none;transition:opacity .4s}
+body.model-on .ctl,body.model-on .hint{opacity:1;pointer-events:auto}
+.ctl .btn{padding:9px 16px;font-size:11px;background:#0D1117cc;backdrop-filter:blur(8px)}
+footer{position:relative;z-index:2;padding:70px clamp(20px,5vw,64px) 80px;border-top:1px solid var(--line);background:var(--ink);color:var(--steel);font-size:13px}
+footer .lock{margin-bottom:26px}footer .lock svg{height:clamp(44px,7vw,84px)}footer .lock b{font-size:clamp(26px,5vw,56px)}
+.hint{position:fixed;left:clamp(20px,5vw,64px);bottom:22px;z-index:9;font-size:11px;color:var(--steel);opacity:0;transition:opacity .4s}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:900px){
+ nav div:last-child{display:none}
+ nav{background:transparent;padding:14px 20px;z-index:12}
+ .lock svg{height:26px}.lock b{font-size:15px}
+ #gl{height:46vh;top:0;bottom:auto;z-index:5;background:var(--ink);border-bottom:1px solid var(--line)}
+ .glow{display:none}
+ section{min-height:auto;align-items:flex-start;padding:90px 18px 40px}
+ #hero{min-height:100vh;align-items:center}
+ .heromark{width:78vw;right:-18vw;top:auto;bottom:6vh;transform:none;opacity:.28}
+ #approach-intro,.step-s{min-height:54vh;padding:calc(46vh + 22px) 18px 28px}
+ #edge{padding-top:calc(46vh + 22px)}
+ .col{max-width:none;width:100%}
+ .facts,.stack,.road,.team,.pair{grid-template-columns:1fr}
+ .stack .card:first-child{grid-column:auto}
+ .hint{display:none}
+ .ctl{right:14px;left:auto;top:58px;bottom:auto;z-index:13}
+ #gl{pointer-events:auto;touch-action:pan-y}
+ h1{font-size:clamp(44px,13.5vw,84px)}
+ td:first-child{width:38%}
+}
+@media(min-width:901px) and (max-width:1200px){.road{grid-template-columns:repeat(2,1fr)}.team{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mq div,.heromark *{animation:none!important}.reveal{opacity:1;transform:none}}
+h1{font-size:clamp(34px,5.2vw,78px);line-height:1.02;letter-spacing:-.015em;max-width:880px}
+.how{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px;max-width:900px;padding:0}
+.how li{border-top:2px solid var(--ember);padding-top:14px}
+.how b{font-size:12px;color:var(--ember);letter-spacing:.18em}
+.how h4{font-size:17px;margin:6px 0 6px;color:var(--tx)}
+.how p{font-size:14px;color:#aab6c2}
+.status{font-size:12px;color:var(--steel);margin-top:22px}
+.heromark{width:min(34vw,420px);opacity:.9}
+@media(max-width:900px){.how{grid-template-columns:1fr}h1{font-size:clamp(30px,8.6vw,48px)}.heromark{opacity:.14}}
+h1{font-size:clamp(34px,5.2vw,78px);line-height:1.02;letter-spacing:-.015em;max-width:880px}
+.how{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:34px;max-width:900px;padding:0}
+.how li{border-top:2px solid var(--ember);padding-top:14px}
+.how b{font-size:12px;color:var(--ember);letter-spacing:.18em}
+.how h4{font-size:17px;margin:6px 0 6px;color:var(--tx)}
+.how p{font-size:14px;color:#aab6c2}
+.status{font-size:12px;color:var(--steel);margin-top:22px}
+.heromark{width:min(34vw,420px);opacity:.9}
+@media(max-width:900px){.how{grid-template-columns:1fr}h1{font-size:clamp(30px,8.6vw,48px)}.heromark{opacity:.14}}
+.sp{transform:rotate(45deg);transform-box:fill-box;transform-origin:center}
+.lock .sp{animation:none}
+nav{background:rgba(13,17,23,.9)!important;border-bottom:1px solid #1b232c}
+.faq{max-width:760px;margin-top:26px;display:grid;gap:10px}.faq details{border:1px solid rgba(207,227,242,.18);border-radius:14px;padding:16px 20px;background:rgba(255,255,255,.03)}.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";color:#FF5B2E;font-size:20px;line-height:1}.faq details[open] summary::after{content:"\2212"}.faq p{margin:12px 0 0;max-width:640px}.pair.three{grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.pair.three{grid-template-columns:1fr}}
+h1{font-size:clamp(34px,4.6vw,66px);max-width:820px}
+p.lead{margin-top:22px;max-width:540px}
+#hero .btns{margin-top:28px}
+.how{gap:28px;margin-top:48px;max-width:960px;align-items:start}
+.how li{border-top:1px solid rgba(255,91,46,.7)}
+.how p{max-width:260px}
+.status{margin-top:30px}
+.flow{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:34px 0 0;padding:0;counter-reset:f}
+.flow li{position:relative;border:1px solid rgba(207,227,242,.18);border-radius:14px;padding:16px 16px 18px;background:rgba(255,255,255,.03)}
+.flow li:not(:last-child)::after{content:"\2192";position:absolute;right:-16px;top:50%;transform:translateY(-50%);color:#FF5B2E;z-index:2;font-size:16px}
+.flow small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#FF5B2E}
+.flow h4{font-size:16px;margin:8px 0 6px}.flow p{font-size:13px;color:#aab6c2}
+.cmpwrap{overflow-x:auto;margin-top:26px}
+.cmp{min-width:640px;font-size:14px}
+.cmp th,.cmp td{text-align:left;padding:14px 16px;border-bottom:1px solid rgba(207,227,242,.14);vertical-align:top}
+.cmp th{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8D99A6}
+.cmp td:first-child{color:#8D99A6;width:19%}
+.cmp .us{background:rgba(255,91,46,.08);color:#f2f5f8}
+.cmp th.us{color:#FF5B2E}
+.cmp em{display:block;font-style:normal;font-size:12px;color:#aab6c2;margin-top:3px}
+.cmp tr.win td:not(:first-child):not(.us){box-shadow:inset 3px 0 0 #8D99A6}
+.note{font-size:13px;color:#8D99A6;margin-top:16px;max-width:680px}
+@media(max-width:900px){h1{font-size:clamp(30px,8.4vw,44px)}.flow{grid-template-columns:1fr}.flow li:not(:last-child)::after{content:"\2193";right:auto;left:20px;top:auto;bottom:-15px;transform:none}.how p{max-width:none}.how{gap:18px;margin-top:34px}}
+.how{max-width:840px}.flow{gap:30px}.flow li:not(:last-child)::after{right:-22px}
+@media(max-width:900px){.flow{gap:26px}.flow li:not(:last-child)::after{right:auto}}
+@media(max-width:900px){.cmpwrap{overflow:visible}.cmp,.cmp tbody{display:block;min-width:0}.cmp thead{display:none}.cmp tr{display:block;border:1px solid rgba(207,227,242,.16);border-radius:14px;margin-bottom:12px;padding:6px 4px;background:rgba(255,255,255,.03)}.cmp td{display:block;width:auto!important;border:0;padding:6px 12px;box-shadow:none!important}.cmp td:first-child{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#FF5B2E}.cmp td:nth-child(2)::before{content:"Li-ion: ";color:#8D99A6}.cmp td.us{background:none}.cmp td.us::before{content:"Aevum: ";color:#FF5B2E}.cmp tr.win{border-left:3px solid #8D99A6}}
+
+.now{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:22px;padding:14px 18px;border:1px solid rgba(13,17,23,.25);border-left:4px solid var(--ember);border-radius:12px;background:rgba(255,255,255,.45);max-width:760px;font-size:15px;color:var(--ink)}
+.now b{font-weight:700}.now small{color:var(--ink)}
+.swap{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 0;padding:0}
+.swap li{border:1px solid rgba(207,227,242,.18);border-radius:14px;padding:16px 16px 18px;background:rgba(255,255,255,.03)}
+.swap b{font-size:13px;color:var(--ember);letter-spacing:.18em}.swap h4{font-size:16px;margin:8px 0 6px}.swap p{font-size:13px;color:#aab6c2}
+.built{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px;align-items:stretch}
+.built figure{margin:0;border:1px solid rgba(13,17,23,.18);border-radius:16px;background:rgba(255,255,255,.55);padding:14px;display:flex;flex-direction:column;gap:10px}
+.built .ph{height:200px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;overflow:hidden}
+.built img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.built figcaption{font-size:13px;color:#2b3440;line-height:1.45}.built figcaption b{display:block;font-size:15px;color:var(--ink);margin:4px 0 2px}
+.built .opened{grid-column:span 2}
+.badge{display:inline-block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid currentColor}
+.badge.b{color:#0a6b3b}.badge.d{color:#1d4f91}.badge.p{color:#9a4a00}
+.arch{margin:34px 0 0;border:1px solid rgba(207,227,242,.18);border-radius:16px;background:#f4f6f9;padding:14px;color:var(--ink)}
+.arch img{width:100%;height:auto;display:block;border-radius:8px}.arch figcaption{font-size:13px;margin-top:10px;color:#2b3440}
+.ai3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.contact{margin-top:26px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.contact a.mail{font-size:clamp(20px,3vw,30px);font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--ember);text-underline-offset:6px;word-break:break-all}
+@media(max-width:900px){.swap,.ai3{grid-template-columns:1fr 1fr}.built{grid-template-columns:1fr 1fr}.built .opened{grid-column:span 2}}
+@media(max-width:560px){.swap,.ai3{grid-template-columns:1fr}.built .ph{height:170px}}
+
+.pair.three{grid-template-columns:repeat(3,1fr)}@media(max-width:900px){.pair.three{grid-template-columns:1fr 1fr}}@media(max-width:560px){.pair.three,.pair{grid-template-columns:1fr}}
+.pair .card,.pair.three .card{margin:0}.lead{max-width:760px;margin-top:18px}
+
+.d-note{margin-top:22px;max-width:760px}
+.demo{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;margin-top:34px;align-items:start;width:100%}
+@media(max-width:900px){.demo{grid-template-columns:1fr}}
+.demo .card,.fleetg .card{transform:none!important}
+.demo .card+.card{margin-top:16px}
+.stp{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--steel);margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.stp i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--ember);color:var(--ink);font-weight:700;font-size:12px;letter-spacing:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border:1px solid #2c3641;border-radius:12px;padding:4px}
+.seg button{background:none;border:0;color:var(--steel);font:500 12px "Space Grotesk";letter-spacing:.14em;text-transform:uppercase;padding:12px 4px;border-radius:9px;cursor:pointer}.seg button.on{background:var(--ember);color:var(--ink);font-weight:700}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.row .btn{flex:1;padding:13px 12px;text-align:center}
+details{margin-top:14px;color:var(--steel);font-size:14px}summary{cursor:pointer;padding:6px 0}
+.lab{display:flex;justify-content:space-between;font-size:13px;color:var(--steel);margin:12px 0 4px}
+input[type=range]{width:100%;accent-color:var(--ember)}
+.faults{display:grid;gap:8px}
+.fb{display:block;width:100%;text-align:left;background:transparent;border:1px solid #2c3641;border-radius:12px;color:var(--tx);padding:13px 15px;cursor:pointer;font-family:inherit;min-height:58px;transition:border-color .2s}
+.fb:hover{border-color:var(--ember)}.fb.act{border-color:var(--ember);background:rgba(255,91,46,.1)}
+.fb b{display:block;font-size:15px;font-weight:600}.fb span{font-size:13px;color:var(--steel)}
+.hero2{display:flex;gap:16px;align-items:center}
+.dot{width:20px;height:20px;border-radius:50%;flex:none;background:#4ade80;box-shadow:0 0 18px #4ade80}
+.st{font-size:clamp(28px,3.6vw,42px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.st2{color:#aab6c2;font-size:16px;margin-top:4px}
+.tiny{font-size:13px;color:var(--steel);margin-top:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tiles .wd{grid-column:1/-1}
+.m{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.03)}
+.m small{display:block;font-size:11px;color:var(--steel);letter-spacing:.14em;text-transform:uppercase}.m b{font-size:30px;letter-spacing:-.02em;line-height:1.15}.m b em{font-style:normal;font-size:14px;color:var(--steel);font-weight:500;margin-left:3px}
+.m.hl{border-color:var(--ember)}.m.hl b{color:var(--ember)}
+.bars{margin-top:16px}
+.cmpb{display:grid;grid-template-columns:110px 1fr 58px;gap:10px;align-items:center;font-size:14px;margin:9px 0}
+.cmpb i{display:block;height:12px;border-radius:6px;background:#1c2530;overflow:hidden}.cmpb i b{display:block;height:100%;width:0;transition:width .2s}
 .k1 b{background:var(--steel)}.k2 b{background:var(--ember)}.k3 b{background:var(--air)}
-.log{max-height:170px;overflow:auto;font-size:13px;color:#aab6c2}.log div{padding:5px 0;border-bottom:1px solid var(--line)}.log em{font-style:normal;color:var(--ember);margin-right:8px;font-size:11px;letter-spacing:.1em}
-table{width:100%;border-collapse:collapse;font-size:13px}th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--steel);font-weight:500;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}td{padding:9px 6px;border-bottom:1px solid var(--line)}
-.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;letter-spacing:.06em;font-weight:600}.p0{background:#12301f;color:var(--ok)}.pw{background:#3a2a08;color:var(--warn)}.pb{background:#3a1710;color:var(--bad)}
-.sec{margin-top:42px}.sec h2{font-size:clamp(22px,2.6vw,32px);margin-bottom:6px}
-textarea{width:100%;height:120px;background:#0a0e13;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px ui-monospace,Menlo,monospace}
-input[type=range]{accent-color:var(--ember);width:140px}
-.tbl{overflow-x:auto}
-ul.l{margin:8px 0 0 18px;color:#aab6c2;font-size:14px}ul.l li{margin:4px 0}
-footer{color:var(--steel);font-size:12px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips button{background:none;border:1px solid #2c3641;color:var(--steel);border-radius:99px;padding:8px 14px;font:500 11px "Space Grotesk";letter-spacing:.14em;text-transform:uppercase;cursor:pointer}.chips button.on{border-color:var(--ember);color:var(--ember)}
+canvas{width:100%;height:200px;display:block}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--steel);flex-wrap:wrap;margin-top:6px}.legend span:before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);margin-right:6px;vertical-align:middle}
+.log{font-size:14px;color:#aab6c2}.log div{padding:7px 0;border-bottom:1px solid var(--line)}.log em{font-style:normal;color:var(--ember);margin-right:8px;font-size:12px}
+.prob{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;font-size:13px;color:#aab6c2;margin:4px 0}.prob i{display:block;height:7px;border-radius:4px;background:#1c2530;overflow:hidden}.prob i b{display:block;height:100%;width:0}
+.fleetg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px;width:100%}
+@media(max-width:900px){.fleetg{grid-template-columns:1fr}}
+.fleetg h3{font-size:17px;margin-bottom:12px;display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--ink)}
+.fleetg p{font-size:14px;margin-top:10px}
+.pill{display:inline-block;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}.p0{background:#d4f3df;color:#0a6b3b}.pw{background:#fde9bd;color:#8a5200}.pb{background:#ffd9cc;color:#a82c0a}
+.air .m{background:#f3f7fb;border-color:#c0d2e0}.air .m b{color:var(--ink)}.air .m small{color:#4b5866}
+textarea{width:100%;height:150px;background:#0a0e13;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:13px ui-monospace,Menlo,monospace;margin-top:14px}
+.rr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;color:#aab6c2;flex-wrap:wrap}.rr code{font-size:12px;overflow-wrap:anywhere}
+.rr .pill.p0{background:#12301f;color:#4ade80}.rr .pill.pw{background:#3a2a08;color:#fbbf24}.rr .pill.pb{background:#3a1710;color:#ff5b2e}
+.how2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px;width:100%}@media(max-width:900px){.how2{grid-template-columns:1fr}}
+.how2 .card,.limits{transform:none!important}
+.alu ul{margin:0 0 0 18px}.alu li{margin:8px 0;color:#2f3a46;font-size:15px}
+.alu h3{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#c93a12;margin-bottom:10px}
 </style></head><body>
-<nav><a href="/" style="margin:0;color:var(--tx)"><b>AEVUM</b></a><div><a href="/how-it-works.html">How it works</a><a href="#fleet">Fleet</a><a href="#own">Your data</a><a href="#about">About the AI</a></div></nav>
-<div class="wrap">
-<div class="eyebrow">AI layer · live demo</div>
-<h1>The battery that <span>knows itself.</span></h1>
-<p class="sub">Two small neural networks run in your browser on a live stream of sensor readings: one estimates how much aluminium is really left and the range that gives, the other classifies the kind of fault the readings point to. Inject a simulated fault and watch both react.</p>
-<div class="sim"><b>Simulated data</b><span>No Aevum cell exists yet, so the sensor readings come from a physics-style simulator of an aluminium-air stack. The models were trained on that simulator, and their scores below are measured on simulated data held out from training. Real readings from the pilot will be needed to validate them.</span></div>
+<div class="bar"></div><div class="glow"></div><div class="grid"></div>
+<nav><a class="lock" href="/" aria-label="AEVUM"><svg viewBox="0 0 200 200" aria-hidden="true"><path class="lp" d="M14 184 H52 L100 70 V16 Z" fill="#EAF0F6"/><path class="rp" d="M186 184 H148 L100 70 V16 Z" fill="#8D99A6"/><g transform="translate(100 130)"><rect class="sp" x="-8" y="-8" width="16" height="16" fill="#FF5B2E"/></g></svg><b>AEVUM</b></a><div><a href="/">Home</a><a href="#try">Try it</a><a href="#fleet">Fleet</a><a href="#own">Your data</a><a href="#how">How it works</a><a href="how-it-works.html">The system</a></div></nav>
+<main>
+<section id="top" style="min-height:0;padding-top:130px;padding-bottom:40px"><div class="wide">
+<div class="eyebrow">AI layer demo</div>
+<h1 style="font-size:clamp(34px,5vw,58px);max-width:900px">A battery that <span>knows itself.</span></h1>
+<p class="lead">Two small neural networks read a stream of sensor values. One estimates how much aluminium is really left and your range. The other names the kind of fault the readings point to.</p>
+<p class="status d-note">Simulated data. No Aevum cell exists yet. The readings come from our own simulator, and the models were trained on it. Real pilot data is needed to validate them.</p>
+<div class="btns"><a class="btn pri" href="#try">Try it live</a><a class="btn" href="#how">How the AI works</a><a class="btn" href="how-it-works.html">The whole system</a></div>
+</div></section>
 
-<div class="bar">
-<button class="btn pri" id="play">Pause</button><button class="btn" id="swap">Swap fresh anode</button>
-<span class="lab">Speed</span><button class="btn on" data-sp="8">1x</button><button class="btn" data-sp="24">3x</button><button class="btn" data-sp="60">8x</button>
-<span class="lab">Ride</span><button class="btn on" data-pf="city">City</button><button class="btn" data-pf="highway">Highway</button><button class="btn" data-pf="idle">Parked</button>
-<span class="lab">Ambient</span><input type="range" id="amb" min="15" max="45" value="30"><span id="ambv" class="lab">30 °C</span>
+<section id="try" style="min-height:0;padding-top:50px;padding-bottom:60px"><div class="wide">
+<div class="eyebrow">Live demo</div><h2 style="max-width:820px">Run the battery. Then break it.</h2>
+<div class="demo">
+<div>
+ <div class="card"><div class="stp"><i>1</i>Run the battery</div>
+  <div class="seg" id="ride"><button class="on" data-pf="city">City</button><button data-pf="highway">Highway</button><button data-pf="idle">Parked</button></div>
+  <div class="row"><button class="btn pri" id="play">Pause</button><button class="btn" id="swap">Fresh anode</button></div>
+  <details><summary>More settings</summary>
+   <div class="lab"><span>Simulation speed</span><span id="spv">1x</span></div><input type="range" id="spd" min="1" max="3" step="1" value="1">
+   <div class="lab"><span>Outside temperature</span><span id="ambv">30 °C</span></div><input type="range" id="amb" min="15" max="45" value="30"></details></div>
+ <div class="card"><div class="stp"><i>2</i>Break something</div>
+  <div class="faults">
+   <button class="fb" data-f="buildup"><b>Hydroxide build-up</b><span>Oxide layer raises resistance</span></button>
+   <button class="fb" data-f="level"><b>Low electrolyte</b><span>Liquid level drops</span></button>
+   <button class="fb" data-f="cool"><b>Cooling failure</b><span>Stack stops shedding heat</span></button>
+   <button class="fb" data-f="leak"><b>Hydrogen leak</b><span>Gas escapes into the enclosure</span></button>
+  </div><div class="row"><button class="btn" id="clr">Fix it</button></div></div>
 </div>
-<div class="bar" style="margin-top:0"><span class="lab">Inject fault</span>
-<button class="btn f" data-f="buildup">Hydroxide build-up</button><button class="btn f" data-f="level">Low electrolyte</button><button class="btn f" data-f="cool">Cooling failure</button><button class="btn f" data-f="leak">Hydrogen leak</button><button class="btn" data-f="clear">Clear fault</button></div>
+<div class="res">
+ <div class="card"><div class="stp"><i>3</i>What the AI says</div>
+  <div class="hero2"><span class="dot" id="dot"></span><div><div class="st" id="stat">Normal</div><div class="st2" id="stat2">Simulated response: no action.</div></div></div>
+  <p class="tiny">Scores are raw model outputs, not calibrated reliability. Actions are a demonstration, not safety advice.</p></div>
+ <div class="card"><div class="stp">Aluminium and range</div>
+  <div class="tiles"><div class="m wd hl"><small>Fuel left (AI)</small><b id="fuelbig">-</b></div>
+   <div class="m"><small>Range (AI)</small><b id="rg">-<em>km</em></b></div><div class="m"><small>Counting charge only</small><b id="rn">-<em>km</em></b></div></div>
+  <div class="bars">
+   <div class="cmpb k1"><span>Charge count</span><i><b id="b1"></b></i><span id="r1"></span></div>
+   <div class="cmpb k2"><span>Aevum AI</span><i><b id="b2"></b></i><span id="r2"></span></div>
+   <div class="cmpb k3"><span>True (sim)</span><i><b id="b3"></b></i><span id="r3"></span></div></div>
+  <p class="tiny">Counting charge ignores aluminium lost to corrosion. The AI corrects for it from temperature and hydrogen history.</p></div>
+ <div class="card"><div class="chips" id="chips"><button class="on" data-c="fuel">Fuel left</button><button data-c="V">Voltage</button><button data-c="T">Temperature</button><button data-c="H">Hydrogen</button></div>
+  <canvas id="cv"></canvas><div class="legend" id="lg"></div>
+  <div class="tiles" style="margin-top:14px"><div class="m"><small>Pack voltage</small><b id="v">-<em>V</em></b></div><div class="m"><small>Current</small><b id="i">-<em>A</em></b></div><div class="m"><small>Temperature</small><b id="t">-<em>°C</em></b></div><div class="m"><small>Hydrogen</small><b id="h2">-<em>ppm</em></b></div></div>
+  <p class="tiny" id="spdtxt"></p></div>
+ <div class="card"><div class="stp">Recent alerts</div><div class="log" id="log"></div><details><summary>Model scores for each state</summary><div id="probs"></div></details></div>
+</div></div></div></section>
 
-<div class="grid g4">
-<div class="card"><h3>Pack voltage</h3><div class="big" id="v">-<small>V</small></div><p class="n">30 cells in series</p></div>
-<div class="card"><h3>Current</h3><div class="big" id="i">-<small>A</small></div><p class="n" id="spd">-</p></div>
-<div class="card"><h3>Stack temperature</h3><div class="big" id="t">-<small>°C</small></div><p class="n" id="tn">-</p></div>
-<div class="card"><h3>Hydrogen in enclosure</h3><div class="big" id="h2">-<small>ppm</small></div><p class="n" id="lv">-</p></div>
-</div>
+<section id="fleet" class="air" style="min-height:0;padding-top:80px;padding-bottom:60px"><div class="wide"><div class="eyebrow">Fleet view</div><h2 style="max-width:820px">Six simulated vehicles, ranked by what needs attention.</h2>
+<p class="lead">The same two models run on every vehicle. Swap stations are illustrative, not a real network.</p><div class="fleetg" id="fl"></div></div></section>
 
-<div class="grid g2" style="margin-top:14px">
-<div class="card"><h3>Aluminium fuel left</h3>
-<div class="big" id="fuelbig">-<small>of 1.5 kg anode</small></div>
-<div class="cmp k1"><span>Coulomb count</span><i><b id="b1"></b></i><span id="r1"></span></div>
-<div class="cmp k2"><span>Aevum AI</span><i><b id="b2"></b></i><span id="r2"></span></div>
-<div class="cmp k3"><span>True (sim)</span><i><b id="b3"></b></i><span id="r3"></span></div>
-<p class="n">Counting charge alone ignores aluminium lost to corrosion. The AI uses temperature and hydrogen history to correct for it. Bars show fuel remaining; numbers show estimated range in km.</p>
-<canvas id="cFuel" style="margin-top:8px"></canvas></div>
-<div class="card"><h3>System health (simulated)</h3>
-<div class="status"><span class="dot" id="dot"></span><div><div class="big" style="font-size:24px" id="stat">Normal</div><p class="n" id="stat2">-</p></div></div>
-<div style="margin-top:14px" id="probs"></div><p class="n">Percentages are raw model scores on simulated data, not calibrated reliability. Actions shown are demonstration only, not safety advice.</p>
-<h3 style="margin-top:14px">Alerts</h3><div class="log" id="log"></div></div>
-</div>
+<section id="own" style="min-height:0;padding-top:80px;padding-bottom:60px"><div class="wide"><div class="eyebrow">Your data</div><h2 style="max-width:820px">Run it on your own readings.</h2>
+<p class="lead">One reading per line: <code>current_A, cell_voltage_V, temp_C, temp_rise_C_per_min, hydrogen_ppm, electrolyte_level_pct</code>. Cell voltage is pack voltage divided by 30. Nothing leaves your browser.</p>
+<div class="card" style="margin-top:26px;max-width:820px"><textarea id="csv" spellcheck="false"></textarea><div class="row"><button class="btn pri" id="run">Classify</button><button class="btn" id="smp">Load sample</button></div><div id="out" style="margin-top:12px"></div></div></div></section>
 
-<div class="grid g3" style="margin-top:14px">
-<div class="card"><h3>Voltage (V)</h3><canvas id="cV"></canvas></div>
-<div class="card"><h3>Temperature (°C)</h3><canvas id="cT"></canvas></div>
-<div class="card"><h3>Hydrogen (ppm)</h3><canvas id="cH"></canvas></div>
-</div>
-
-<div class="sec" id="fleet"><div class="eyebrow">Fleet view</div><h2>Six simulated vehicles, ranked by what needs attention</h2>
-<p class="sub">The same two models run on every vehicle. Swap points are illustrative, not a real network.</p>
-<div class="card tbl" style="margin-top:14px"><table><thead><tr><th>Vehicle</th><th>Fuel left (AI)</th><th>Range (AI)</th><th>Health</th><th>Suggested action</th></tr></thead><tbody id="fl"></tbody></table></div></div>
-
-<div class="sec" id="own"><div class="eyebrow">Your data</div><h2>Run the fault model on your own readings</h2>
-<p class="sub">Paste rows of <code>current_A, cell_voltage_V, temp_C, temp_slope_C_per_min, hydrogen_ppm, electrolyte_level_pct</code>. Nothing leaves your browser. Per-cell voltage is the pack voltage divided by 30.</p>
-<div class="card" style="margin-top:14px"><textarea id="csv" spellcheck="false"></textarea>
-<div class="bar"><button class="btn pri" id="run">Classify rows</button><button class="btn" id="smp">Load sample</button></div>
-<div class="tbl"><table><thead><tr><th>#</th><th>Reading</th><th>Result</th><th>Model score</th></tr></thead><tbody id="out"></tbody></table></div></div></div>
-
-<div class="sec" id="about"><div class="eyebrow">About the AI</div><h2>What is real here, and what is not</h2>
-<div class="grid g2" style="margin-top:14px">
-<div class="card"><h3>The two models</h3><ul class="l">
-<li><b>Fuel and range model.</b> Small neural network (4 inputs, two layers of 24, 1 output). Inputs: charge drawn, hours since swap, average temperature, average hydrogen. Output: fraction of the anode consumed, including corrosion.</li>
-<li><b>Fault model.</b> Small neural network (6 inputs, two layers of 32, 5 outputs). Reads current, cell voltage, temperature and its slope, hydrogen and electrolyte level, and returns a model score for each of five states.</li>
-<li>Both are trained with plain gradient descent on about 25,000 and 76,000 simulated samples, then run here as ordinary JavaScript. No server, no paid API.</li></ul></div>
-<div class="card"><h3>Measured on held-out simulated data</h3><ul class="l" id="metrics"></ul>
-<h3 style="margin-top:14px">Limits</h3><ul class="l">
-<li>The simulator is our own simplified model of an aluminium-air stack, so scores show the method works, not that it will hit these numbers on a real cell.</li>
-<li>Cooling failure is the weakest class: only about half of its readings are labelled correctly, and in tests it was flagged a median ~30 simulated minutes after onset, once the temperature had risen. Hot-day riding (up to 45 °C) produced almost no false alarms after the 3-reading persistence rule, which is also why this class is caught late.</li><li>Alerts need the same result on 3 readings in a row. The fault scores are raw model outputs, not calibrated confidence, and the suggested actions are demonstrations, not safety advice.</li>
-<li>Range assumes a small commuter vehicle and a 1.5 kg anode. Both are illustrative.</li>
-<li>The patented pellet-and-screw design is not modelled in detail. The simulator treats the stack as an equivalent cell.</li></ul></div></div></div>
-<footer>AEVUM · concept in product development · the housing is designed and 3D-printed. The AI software on this page is a working demonstrator that runs on simulated data. The physical cell, sensors, electronics, IoT link and real-data validation are planned.</footer>
-</div>
+<section id="how" class="alu" style="min-height:0;padding-top:80px;padding-bottom:60px"><div class="wide"><div class="eyebrow">How the AI works</div><h2 style="max-width:820px">What is real, and what is not.</h2>
+<div class="how2"><div class="card"><h3>The two models</h3><ul>
+<li><b>Fuel and range.</b> A small neural network (4 inputs, two layers of 24, 1 output). Inputs: charge drawn, hours since swap, average temperature, average hydrogen. Output: share of the anode consumed, corrosion included.</li>
+<li><b>Fault classifier.</b> A small neural network (6 inputs, two layers of 32, 5 outputs). Reads current, cell voltage, temperature and its rise, hydrogen and electrolyte level, and gives a model score for five states.</li>
+<li>Trained with plain gradient descent on about 25,000 and 76,000 simulated samples. They run here as ordinary JavaScript. No server, no paid API.</li></ul></div>
+<div class="card"><h3>Measured on held-out simulated data</h3><ul id="metrics"></ul></div></div>
+<div class="card limits" style="margin-top:16px"><h3>Limits</h3><ul>
+<li>The simulator is our own simplified model of an aluminium-air stack. Scores show the method works, not that it will hit these numbers on a real cell.</li>
+<li>Cooling failure is the weakest class: about half its readings are labelled correctly, and in tests it was flagged a median ~30 simulated minutes after onset, once the temperature had risen. Hot-day riding (up to 45 °C) gave almost no false alarms after the 3-reading rule, which is also why this class is caught late.</li>
+<li>An alert needs the same result on 3 readings in a row.</li>
+<li>Range assumes a small commuter vehicle and a 1.5 kg anode. Both are illustrative. The patented pellet-and-screw design is not modelled in detail; the simulator treats the stack as an equivalent cell.</li>
+<li>The housing is designed and 3D-printed. This software is a working demonstrator on simulated data. The physical cell, sensors, electronics, IoT link and real-data validation are planned.</li></ul></div>
+</div></section>
+</main>
+<footer><a class="lock" href="/" aria-label="AEVUM"><svg viewBox="0 0 200 200" aria-hidden="true"><path class="lp" d="M14 184 H52 L100 70 V16 Z" fill="#EAF0F6"/><path class="rp" d="M186 184 H148 L100 70 V16 Z" fill="#8D99A6"/><g transform="translate(100 130)"><rect class="sp" x="-8" y="-8" width="16" height="16" fill="#FF5B2E"/></g></svg><b>AEVUM</b></a>Building intelligent aluminium-air energy for India's high-uptime commuter EV future.<br><br>Projections and performance figures are planning targets, to be validated in pilot.</footer>
 <script>
 const MD={"fuel":{"mu":[0.3144254811307019,2.6686947695261907,42.61318181481609,791.1648561612171],"sd":[0.2438394575209897,1.7820786295855129,11.434738280415454,689.2180270580774],"layers":[[[[0.312,0.5935,0.2786,-0.8428,0.5689,0.3762,-0.4146,0.4576,0.1907,0.169,-0.0499,0.3613,-0.51,-0.12,-0.3698,0.4721,0.072,-0.1894,-0.5523,-0.1016,0.035,-0.1534,0.8553,0.6601],[-1.8439,-1.1795,-0.0622,-0.2363,0.2025,0.2239,1.4533,-0.726,-0.3093,1.355,0.3994,0.3857,-0.3282,-1.1778,0.0799,0.1161,-0.8051,-0.4235,-0.1134,-0.6292,-0.0194,-0.0494,-0.0245,-0.4092],[0.4917,0.6515,0.3478,-0.7228,0.5015,-0.3396,0.5557,-0.7734,0.6053,-0.1257,-0.8038,-0.1739,0.0472,0.194,-0.6423,-0.6327,0.193,-0.3816,0.1669,0.573,-1.2022,0.2995,0.9245,-0.2355],[-0.4553,0.5164,0.1652,0.5756,-0.268,-1.0626,-0.1144,-0.407,0.5287,0.0171,-1.098,-0.6639,0.614,0.4715,-0.4151,-0.0736,0.3409,0.2529,0.6056,0.208,-0.1371,-0.1232,0.5856,-1.5524]],[-0.0326,-0.001,0.0973,-0.1038,0.054,0.0551,-0.0561,0.0839,0.0021,-0.0665,-0.0513,0.0055,0.0195,-0.0305,-0.0684,0.1168,-0.0539,-0.0356,-0.0315,0.0788,0.0596,0.0007,0.1215,-0.0627]],[[[-0.0931,0.0348,-0.5447,0.0213,-0.1187,0.1988,-0.0363,0.0933,0.369,0.0158,-0.1319,-0.4682,0.4681,-0.0886,-0.2147,0.1211,-0.1081,0.2051,0.0842,-0.0701,-0.1464,0.064,-0.0891,0.2461],[0.3903,-0.485,-0.7839,0.2327,0.6828,-0.1983,-0.3834,0.2266,-0.2061,-0.0667,-0.1293,0.1157,-0.1689,0.0113,-0.051,-0.2307,-0.146,-0.3186,-0.0534,-0.2687,-0.3085,0.3674,0.3207,-0.1836],[0.098,-0.1365,-0.032,0.1769,0.0233,-0.2372,0.1583,-0.105,-0.2144,-0.1959,-0.1765,0.4343,-0.3473,-0.0027,-0.6171,-0.039,0.2282,-0.1326,-0.2404,0.1264,0.0741,0.2719,-0.0209,0.3162],[-0.2032,0.0898,-0.044,0.0145,0.0386,0.013,-0.4823,0.2274,-0.172,-0.4023,0.1831,0.3305,0.1115,-0.0161,-0.2908,0.8573,0.1954,-0.3731,-0.1724,-0.0221,-0.491,0.0018,-0.1121,0.3702],[0.2377,-0.7851,0.0427,-0.408,0.2634,0.0798,0.092,-0.2376,0.5336,0.6352,-0.3789,0.1145,0.0495,0.0253,-0.3947,0.495,-0.2451,-0.1463,0.0929,-0.1353,-0.0984,-0.0792,0.2389,-0.5727],[-0.1652,-0.1228,-0.5361,-0.012,-0.0647,0.2312,-0.161,-0.0165,-0.1663,-0.1256,-0.416,0.1285,-0.3356,-0.2101,0.0863,0.1605,-0.1827,-0.6323,0.0899,0.1033,-0.3808,0.2573,-0.3782,-0.1766],[-0.0117,-0.1423,0.1963,-0.4081,0.4954,-0.1433,-0.4445,0.1911,-0.1964,0.1257,-0.1117,0.0231,0.0428,-0.1777,0.1648,-0.098,-0.2133,-0.0537,0.0926,-0.0324,-0.2128,0.1833,-0.8068,-0.1998],[-0.0241,-0.3324,0.2043,-0.0797,0.3202,-0.3659,-0.2491,0.0294,-0.6709,0.7997,-0.2008,0.0591,0.2235,-0.0659,-0.5137,0.2243,0.1844,-0.1647,0.0132,0.0469,-0.33,0.0396,0.2344,-0.1622],[-0.4475,-0.0886,-0.2498,0.3189,0.0048,0.2678,-0.0021,0.1095,-0.095,0.2388,0.4735,-0.1258,-0.2043,-0.1021,-0.1389,-0.2309,-0.0011,-0.14,0.3797,0.0341,-0.0312,0.2828,-0.2452,0.6449],[-0.2198,-0.2951,0.0849,-0.0162,-0.4336,0.019,-0.5419,0.4221,0.0013,-0.1581,-0.2853,-0.1072,-0.062,-0.2579,-0.2951,-0.026,-0.1044,0.2049,0.2976,0.033,0.1587,-0.3704,0.0073,-0.1471],[0.1017,0.3981,-0.4774,0.0399,-0.1987,0.1813,-0.4312,-0.162,0.1317,0.1987,-0.0331,-0.1579,-0.1767,0.2569,-0.0177,-0.4372,0.1759,0.0672,0.2275,-0.0775,0.279,-0.2994,0.2283,-0.1222],[0.1567,0.233,-0.2116,-0.0075,-0.0116,0.3703,0.1404,-0.325,0.1151,0.2445,0.5667,-0.6121,-0.1653,0.4074,-0.4103,-0.1908,0.1604,0.2379,-0.227,0.1867,0.0577,0.4729,0.04,-0.221],[-0.2699,0.0054,-0.2787,0.2588,0.2363,-0.2243,0.1969,0.1478,0.0009,-0.2383,0.0148,-0.5307,0.0139,-0.0009,-0.2765,0.257,-0.4509,-0.2149,-0.0624,0.5014,-0.4458,0.0958,0.2133,0.2287],[0.2946,-0.2735,-0.6821,0.1849,-0.3078,-0.0986,-0.3403,0.2547,0.2741,-0.1835,0.308,-0.006,-0.077,-0.0495,-0.0585,0.2082,0.0342,-0.1366,0.3265,-0.2103,0.1189,0.0834,0.4841,0.0245],[0.4647,-0.0154,-0.0415,-0.1963,0.2338,0.0004,-0.3186,-0.3866,-0.2214,-0.2009,0.233,0.4719,0.2297,0.0622,-0.1406,0.0535,0.19,0.5624,0.272,-0.0918,0.087,-0.1545,-0.177,0.0254],[0.0223,0.4756,-0.3289,0.3057,0.4858,0.041,0.3962,0.24,-0.0291,0.0972,-0.0381,0.3977,-0.0725,0.0394,0.1253,-0.1753,-0.0638,-0.4765,0.0521,0.2012,0.0636,0.1297,0.0264,0.2289],[-0.1159,0.1443,0.2917,0.0552,0.7924,-0.0377,0.2886,0.2903,-0.0034,-0.2337,-0.267,0.0059,0.2793,0.0117,0.0499,-0.063,0.1085,-0.6525,0.1221,-0.0468,-0.3571,0.5718,-0.3564,-0.1786],[-0.3566,0.391,-0.2274,0.1514,0.2269,0.0433,-0.3775,-0.2355,0.4995,-0.4306,-0.1695,-0.0984,0.2002,0.0089,0.2142,-0.2511,0.2152,0.1264,-0.3992,0.3846,0.6314,-0.281,0.0707,0.4356],[-0.4445,-0.5959,-0.2705,-0.2071,-0.118,0.1889,0.0775,-0.4099,0.1981,0.521,0.3913,0.2456,-0.026,0.2148,-0.312,0.2237,-0.0801,0.2407,0.1908,-0.3665,-0.0623,0.2823,-0.5188,0.0618],[-0.2671,-0.2415,-0.3156,0.3208,0.2902,0.0331,-0.0171,-0.0066,-0.179,0.2376,0.3691,0.2324,-0.1977,-0.0434,-0.081,0.5744,-0.0,-0.5787,0.1792,0.4806,0.0365,0.186,-0.0209,-0.4303],[-0.5581,-0.4199,0.1232,0.0117,0.2755,-0.1617,0.2087,-0.1763,0.0038,0.2148,-0.3056,-0.6718,-0.3275,0.0021,-0.8892,-0.0558,-0.1625,-0.452,-0.3694,-0.1925,-0.1177,0.305,0.2222,-0.3243],[-0.2914,0.1821,-0.283,0.0731,0.1837,0.3636,-0.0065,-0.1877,-0.3983,-0.485,0.6743,-0.2723,-0.0396,-0.4625,0.0067,0.3297,-0.1191,0.147,0.3011,0.0446,0.4155,0.1279,-0.3946,-0.1219],[-0.2914,0.0974,-0.0257,0.8292,0.4855,-0.0075,-0.1625,0.5343,-0.0481,-0.0778,0.2234,-0.2971,-0.1648,-0.1387,0.1908,0.0081,0.0961,0.1138,-0.0375,0.3662,-0.2488,-0.3603,-0.3604,-0.5903],[-0.1974,0.245,0.2134,-0.1872,-0.3605,-0.1214,-0.1616,-0.0486,-0.4089,-0.0759,0.2454,-0.5005,-0.0814,-0.6419,0.0368,-0.1852,-0.6666,-0.0111,0.4675,0.092,0.3584,0.0155,-0.3604,0.245]],[-0.0431,-0.0697,-0.0559,0.1862,-0.104,0.1307,-0.0662,0.1331,-0.0316,0.0894,-0.0604,-0.04,-0.0351,-0.0592,-0.0258,-0.0158,-0.0567,-0.07,-0.0964,0.1175,0.0479,0.184,-0.009,0.0568]],[[[-0.0817],[-0.3484],[0.481],[0.0755],[-0.1059],[0.236],[-0.217],[0.202],[-0.2308],[0.168],[-0.2346],[0.3853],[0.0264],[0.3574],[-0.2089],[-0.1542],[0.1876],[-0.7265],[-0.2678],[0.3003],[0.1795],[0.2118],[-0.1452],[0.1582]],[0.1133]]],"mae_ai":0.00805954863387345,"mae_naive":0.04004545829431511},"clf":{"mu":[20.279304257194255,1.087842109412518,49.38643929631693,0.09852077725978503,1538.6626087271484,91.02678368851572],"sd":[14.799880666355174,0.16196665733434132,19.816564054285337,1.0020146887882702,1745.9333307902803,18.87987793281836],"layers":[[[[0.9569,-0.3706,-0.3939,-0.6891,0.7212,0.1086,-0.3792,-1.5426,-0.7444,-0.7379,0.2593,0.1612,-0.7356,-0.0603,-0.1383,1.2705,0.9375,0.3472,-1.4509,-1.1475,0.0574,-0.0873,0.742,0.22,0.5812,0.3521,0.6443,-0.4777,-0.1601,-0.7157,-0.3891,-0.3388],[0.4404,-1.5662,-1.0195,0.3674,-0.4499,1.2078,-0.6676,-0.0208,-0.5567,0.6065,0.8586,0.5005,-0.4399,1.029,0.4547,0.5104,-0.2612,-0.5274,-0.0965,0.264,0.6426,0.0413,0.4012,-0.2225,0.5045,-0.1193,0.1163,-0.6865,-1.1698,1.1327,0.6837,-1.1558],[0.5308,0.0772,0.2861,-0.7775,0.1422,0.7924,-0.6484,-0.3323,1.3497,-0.7644,-0.1024,-0.7215,-0.2673,-1.3245,0.9883,-0.8706,1.2762,-1.3181,0.0298,-0.3261,0.1131,-0.2646,-0.0684,-0.3529,-0.4369,0.7338,-0.8168,0.3663,1.357,0.2658,2.024,-0.4749],[-0.053,-0.2603,0.2046,-0.4236,0.4659,0.4167,0.0244,0.0134,-0.1663,0.3084,-0.0705,-0.2872,0.0478,0.0239,-0.8535,-0.1961,-0.293,0.2994,-0.0205,-1.3627,0.0095,-0.0164,0.3544,1.1176,0.0062,0.3798,0.0053,0.5747,-0.4066,-0.1263,0.2571,-0.1324],[-1.242,-0.1404,-0.3346,-0.8101,0.174,0.1921,-1.5813,-0.674,0.4077,0.2355,0.0666,-1.4504,0.3928,0.7906,-1.4825,0.513,-0.3727,0.4297,-0.6289,-0.1376,-1.1877,-1.0978,-1.0271,0.0242,-0.7232,0.1758,-0.6332,-0.017,0.0638,0.6748,-0.2837,0.2362],[0.1864,0.7615,0.4829,-0.6662,-0.2897,0.1119,0.5431,-0.7728,0.3275,0.3611,-0.8027,0.6359,1.41,0.8629,-1.2435,1.0324,-0.5323,-1.1453,1.0018,-0.1763,0.7533,-0.1314,-0.7341,0.1545,0.5924,0.6165,-0.3035,0.5383,0.5917,1.4869,0.9054,-0.2827]],[0.4525,0.7875,0.451,0.0675,-0.5709,0.0756,0.1048,-0.3989,0.2109,-0.2644,-0.3492,-0.2003,0.5466,0.5396,0.3239,0.9021,0.5307,0.1381,-0.0857,-0.405,-0.1377,-0.1325,0.3397,0.1923,0.2846,-0.2239,0.0085,0.022,-0.3318,0.2623,-0.137,0.4482]],[[[-0.4766,0.0502,-0.06,-0.5916,-0.0648,0.463,-0.8207,0.3103,0.6895,-0.2688,0.783,0.0674,-0.6424,0.143,0.2614,-0.3881,-0.8291,-0.831,-0.1849,1.1078,-0.1145,0.3182,0.4508,-0.1279,1.3017,-0.4753,1.0936,0.4108,-0.2636,0.204,0.0368,0.124],[0.0026,0.2586,0.0936,0.5584,-0.3597,-0.1273,0.2122,0.2483,0.4738,0.3268,0.0511,-1.2014,0.375,0.3615,-0.8656,-0.3192,0.6972,0.0688,-0.1875,-0.2097,0.1373,-0.113,0.1991,0.0836,-0.9424,0.5201,-0.3049,-0.0158,0.5207,0.1933,-0.6719,-0.1326],[0.0175,-0.3925,-0.5521,0.7423,0.1908,0.1154,0.7398,0.1818,0.3529,0.3171,-0.5881,-0.134,0.3114,0.3913,-0.0659,-0.0247,0.2705,0.3347,-0.3792,-0.4094,-0.0926,-0.4208,-0.4277,0.0359,-0.0689,0.0273,-0.0094,0.049,0.0164,0.2346,0.1872,0.1883],[0.0499,0.2037,-0.2298,0.0787,-0.1291,-0.0438,0.2879,0.1635,-0.3039,-0.3761,0.278,0.0079,0.4128,-0.0808,0.1709,0.0053,0.1942,-0.2887,0.2569,-0.1041,0.3836,0.2895,-0.1264,0.155,-0.039,-0.0213,0.0045,0.2992,0.197,0.5645,-0.1109,0.1753],[-0.2463,0.0456,0.2173,0.3281,-0.1015,0.0329,0.2982,-0.0244,0.412,0.2905,0.1673,0.5153,0.4573,0.1359,0.6493,0.1822,-0.1619,-0.0094,-0.3389,0.1179,0.1204,-0.0301,0.1846,0.0943,0.1137,-0.397,-0.095,0.0324,0.0383,0.1607,0.6784,0.2087],[-0.0791,-0.0117,-0.3469,0.3139,0.1332,0.349,-0.0469,0.0316,-0.1662,0.5853,0.0295,0.3316,-0.1463,-0.264,0.0974,-0.1288,-0.0255,0.1845,0.069,-0.3614,0.0337,-0.0801,0.2095,-0.2184,0.1959,-0.19,0.8573,0.1934,0.1059,0.2217,0.1381,-0.2002],[0.1464,-0.0051,-0.6316,0.569,-0.1717,0.1572,0.0255,0.7328,0.288,-0.1513,0.0931,-0.4702,0.1494,0.2601,-0.4206,0.0491,0.3952,-0.6563,0.1128,0.4973,-0.0169,-0.2603,-0.4685,0.6769,0.0441,-0.1429,0.4334,0.4996,0.4623,0.3239,0.0572,-0.1838],[-0.2609,-0.1432,0.2023,0.4402,0.4868,0.2732,0.3372,0.2724,-0.5069,0.1646,-0.3304,0.1345,-0.1852,0.5275,-0.5502,-0.4744,0.0551,0.0169,-0.568,0.0269,0.2498,-0.4821,-0.5168,0.1438,-0.6433,-0.0807,-0.6547,-0.2283,0.0921,-0.2836,-0.1491,0.0163],[-0.3555,0.0147,-0.3511,0.9149,-0.5682,-0.2081,0.2585,0.4656,0.338,0.5531,-0.2315,0.6965,0.2815,0.2219,0.452,0.0609,0.3802,-0.6986,-0.3542,0.0785,-0.0826,-0.3543,-0.256,0.5996,0.3691,-0.1454,0.1998,0.3908,0.4896,0.1542,-0.2561,-0.4563],[0.0276,-0.0704,-0.447,0.097,0.1137,0.1253,-0.0028,0.2093,-0.0423,-0.1602,-0.5389,-0.2625,-0.095,-0.0761,-0.5316,-0.383,0.4374,0.2145,-0.0171,-0.185,-0.2924,-0.2518,-0.0579,0.5083,-0.6647,-0.0494,0.0561,0.267,-0.0322,0.0186,-0.3601,0.3781],[-0.4868,-0.2106,0.2178,-0.5033,0.5584,-0.6392,0.2784,-0.2866,-0.2576,-0.1946,-0.5623,0.3737,-0.0808,-0.0942,-0.2396,-0.3291,-0.6951,0.1677,0.0614,-0.2142,-0.5835,0.3867,-0.3809,0.4201,-1.5279,0.0634,-0.8648,-0.0896,0.0737,-0.1054,0.2701,-0.5195],[-0.2015,-0.241,0.3341,0.3521,-0.1054,0.0865,0.302,-0.178,-0.09,-0.5556,-0.1022,0.1208,-0.2729,0.039,-0.0334,-0.1197,-0.6766,-0.3338,-0.2043,0.3162,-0.2336,-0.7414,0.1835,-0.1522,0.2689,-0.0617,0.377,0.2132,0.3126,-0.2763,0.6901,0.0859],[-0.0532,0.3079,0.3484,0.1785,0.133,-0.2646,0.0871,-0.0497,-0.5826,0.0672,-0.0283,-0.3627,0.5329,-0.0394,-0.0843,-0.5992,0.6901,0.2667,-0.0647,-0.5005,0.2879,0.3256,0.4783,0.2537,0.2886,1.2275,-0.9496,-0.0841,0.1083,-0.4173,-0.3934,-0.082],[0.0666,-0.3124,-0.1125,-0.1337,-0.2909,-0.0276,-0.0414,-0.5725,-0.4477,-0.2536,0.0562,-0.4498,0.3772,0.1884,-0.4074,-0.4322,0.1412,0.3657,0.2263,0.4096,0.509,0.6095,0.5814,-0.2327,-0.0417,0.2699,-0.4028,-0.4044,-0.1974,-0.2686,-0.2183,0.3037],[0.1211,-0.0393,0.0051,0.2829,0.483,0.5094,0.0807,-0.1805,-0.2445,0.2054,0.4064,0.2297,-0.3649,-0.0216,-0.19,-0.2491,-0.6484,0.2272,-0.0095,-0.0659,0.4551,0.1883,0.0446,0.5354,0.3424,-0.2326,0.4777,0.0097,0.0168,-0.1176,-0.4564,-0.0125],[0.5114,-0.0053,0.0898,-1.0619,-0.2166,0.2934,-0.9767,-0.5937,-0.596,-0.868,0.463,-0.0738,0.6228,0.0557,-0.5668,0.3103,0.6569,0.6954,0.0438,0.3266,0.1165,1.1976,0.4518,-1.2012,0.5262,0.4684,0.6953,0.1688,-0.4694,-0.1652,-0.1241,0.2403],[-0.0259,-0.1776,-0.0951,0.2034,-0.0413,-0.0694,0.4213,-0.1026,-0.2272,0.2264,0.136,-0.4621,-0.2697,0.3271,-0.2095,-0.3041,0.1955,0.3989,0.0353,-0.1719,0.3001,0.0463,0.3876,0.5107,0.7001,-0.195,0.1355,0.5481,0.4087,0.0067,0.1757,0.1403],[-0.1115,-0.0742,0.1205,-0.4217,0.4203,0.0052,0.4399,-0.2708,-0.4533,0.0872,0.5438,0.1593,-0.2607,-0.2499,0.308,-0.1073,0.2549,0.7096,-0.2765,0.3041,0.2326,0.8812,0.6076,0.285,0.3342,0.5461,-0.1043,-0.5072,0.2204,0.0774,0.2418,-0.35],[0.1214,0.2209,0.2977,0.8073,0.0966,0.3888,0.0463,0.4944,0.2473,-0.256,-0.2602,0.1813,0.6521,-0.03,0.1505,-0.0041,0.4963,-0.2619,0.2917,-0.2047,-0.3769,-0.3579,-0.3663,0.7209,-0.0695,0.1401,-0.2372,0.2202,0.2391,-0.415,0.062,-0.2772],[0.1709,-0.608,0.2667,0.1611,-0.1229,-0.0101,0.2742,0.4524,-0.0634,-0.3711,-0.2102,-0.0704,0.2169,-0.0317,-0.2661,0.1789,0.1859,0.0092,-0.1961,-0.3003,0.0591,-0.0439,0.03,-0.0661,-0.2032,-0.1652,0.1106,0.0155,0.0366,-0.0829,-0.1207,-0.4244],[-0.1425,0.3208,-0.3824,0.264,0.3146,0.0511,0.3021,0.3638,-0.0188,0.4705,-0.0851,-0.1372,-0.0844,0.2733,0.2305,-0.0053,-0.2291,0.1132,0.0729,0.1769,-0.0443,-0.2373,-0.2171,0.043,-0.154,-0.4636,0.2962,0.0251,0.0844,0.348,-0.0777,0.1114],[0.0549,-0.2745,-0.5362,-0.0204,-0.0184,-0.2766,0.0679,0.0565,-0.2328,0.0202,0.1286,0.0882,-0.2478,-0.2297,-0.034,0.2949,-0.6047,-0.5939,0.3897,0.495,0.1457,-0.2657,-0.4341,0.1529,0.216,0.0814,0.2361,0.6141,0.4582,0.3292,0.0347,-0.021],[-0.1231,-0.0692,0.2669,-0.5021,0.6189,0.3233,-0.0974,-0.1953,0.099,-0.2901,0.7628,-0.7546,-0.6982,-0.7889,-0.6899,-0.1937,-0.9343,-0.2536,-0.3701,-0.1696,0.1649,-0.1077,0.1381,0.2096,0.2767,-0.0074,0.6195,0.2413,0.313,0.5478,0.2779,0.6804],[0.4833,0.0079,0.2038,0.1385,0.4396,-0.582,-0.5445,0.7096,0.0212,-0.0068,-0.1967,-0.1583,0.1549,0.4555,-0.3198,-0.4578,0.4749,0.0579,-0.4197,0.1664,0.0414,0.1963,0.7757,0.0967,0.129,0.0839,0.2808,0.1352,-0.1428,0.1212,0.1898,0.064],[0.3939,-0.1198,-0.2328,-0.2816,0.1088,0.0545,-0.4813,-0.1427,0.7741,-0.0414,0.033,0.0516,-0.3174,-0.1124,-0.4894,-0.1325,-0.7186,0.0179,-0.0974,0.8401,-0.1886,-0.3045,-0.2732,-0.0825,0.8896,0.3122,0.3781,0.2193,-0.0759,0.4963,-0.0943,0.2536],[0.0836,-0.4701,0.3101,0.0523,-0.2355,0.0251,-0.4256,0.2119,-0.3568,0.051,-0.2298,-0.0004,-0.335,-0.3142,-0.1224,-0.1928,-0.024,-0.5573,-0.0544,-0.0627,0.2248,0.0732,-0.4962,-0.0879,-0.2057,0.1155,-0.1845,0.158,-0.0003,-0.1035,0.1605,0.1372],[-0.7413,0.0259,0.559,-0.0508,0.3726,0.0505,-0.0113,0.1708,0.4521,0.2653,0.4659,1.0903,-0.6304,0.0475,-0.3723,0.187,-0.9325,0.2903,-0.2111,0.4034,-0.1533,0.4297,0.1305,0.151,0.7566,-0.4589,0.7016,0.2737,0.1695,0.1815,-0.0506,0.307],[-0.2577,0.1107,-0.1846,0.2929,-0.1315,0.204,0.0798,0.0858,-0.0462,-0.0743,0.1027,0.1906,0.4456,0.9806,-0.1471,0.1701,0.2148,-0.2236,-0.1869,0.5115,-0.537,-0.0948,-0.0164,0.5659,-0.3969,0.3019,-0.0331,-0.674,0.1486,0.1893,-0.0673,-0.0389],[-0.0485,0.1101,-0.0011,0.4196,-0.2002,0.3252,0.3764,0.3051,-0.0302,0.3543,0.0778,0.1927,-0.5748,0.6829,0.0528,-0.2865,0.1365,-0.4891,-0.0322,0.3024,0.3511,-0.4719,-0.7956,0.3246,-0.0767,0.2204,-0.2966,0.1107,0.2859,-0.2856,-0.3759,-0.3238],[0.3727,-0.1665,0.2803,0.1177,-0.4992,0.2241,0.1245,-0.0696,0.3774,0.2596,-0.0479,0.4489,0.1677,0.3963,0.6362,-0.0812,0.2044,0.4769,-0.3104,-0.0369,0.264,0.5376,0.2487,-0.1868,-0.2915,0.2035,-0.1547,-0.3494,-0.3595,0.1542,-0.5063,0.0409],[-0.7693,-0.2899,-0.396,0.0086,-0.0688,0.3667,-0.0807,-0.152,0.2153,0.7151,0.0645,0.189,0.1297,0.033,0.7736,0.2227,-0.7519,-0.4881,-0.1435,0.3391,-0.1959,-0.2927,0.3146,-0.0133,0.2186,-0.441,0.6274,0.3196,0.2441,-0.0217,-0.1468,0.4244],[0.2269,-0.4036,0.4638,0.5882,0.1939,-0.2033,1.4844,-0.102,0.0139,-0.0537,-0.3297,0.0142,0.7727,-0.2901,-0.2826,0.2128,0.5743,0.5098,-0.0607,-0.4867,-0.0628,0.1788,-0.3482,0.2197,-0.7271,0.5408,-0.669,-0.1607,0.2471,-0.3045,0.1095,-0.2185]],[0.1269,-0.0486,-0.0386,0.0102,-0.173,0.1782,-0.4056,-0.0642,0.084,-0.338,0.552,-0.4539,0.3787,-0.1262,-0.2089,-0.078,0.5817,0.3888,-0.0296,0.0252,0.2158,0.7019,0.5098,-0.221,0.4501,0.2015,0.5078,0.2139,-0.1667,0.1404,-0.071,0.436]],[[[-0.4331,-0.1538,0.4162,-0.0081,1.1875],[-0.256,-0.4969,0.026,0.0349,-0.3638],[-0.2067,0.2022,0.3973,-0.2539,0.6293],[-0.0864,0.9379,-1.1819,-0.0834,-0.3808],[-0.255,-1.0677,0.4062,-0.1104,-0.0079],[0.6723,-0.0385,-0.4566,0.3358,-0.0585],[-0.1606,0.5517,0.4554,-0.7492,-0.6684],[-0.0142,0.3907,-0.5201,0.1961,-0.2037],[0.5841,0.2534,-0.251,0.499,-1.1664],[-0.1372,0.0965,0.1074,0.5051,-0.4729],[0.5841,-1.738,0.4022,-0.1529,0.175],[-0.8281,-0.2183,0.9157,0.714,-0.7573],[-0.5079,0.2384,-0.513,-0.2071,0.7355],[-0.3251,0.2342,-0.5253,-0.0439,-0.0977],[-0.363,-0.2442,0.0461,0.7749,-0.3358],[-0.1325,0.0039,-0.0128,-0.2312,-0.0461],[-0.3446,0.3051,-0.9784,-0.7526,0.8947],[-0.8052,-0.2723,0.9662,-0.8427,1.4674],[-0.4361,0.015,-0.1683,-0.1983,-0.0554],[-0.0263,-0.7075,-1.1797,0.1787,-0.882],[0.375,-0.244,0.0433,-0.164,0.2165],[-0.0182,-1.108,0.6364,-0.1757,0.8712],[-0.055,-0.7584,0.2168,0.0742,0.5556],[-0.5727,0.6811,0.7484,-0.0209,-1.9876],[0.6759,-2.0823,0.0644,0.6689,-0.2114],[0.0134,0.2617,-0.706,-0.0478,0.854],[0.5947,-0.78,-0.7615,0.5621,-0.3661],[0.4859,0.1523,-0.5644,0.0283,-0.2861],[0.0364,0.4182,0.0614,-0.3127,-0.7737],[0.4426,-0.3675,-0.1632,0.1574,-0.5606],[-0.0108,0.0656,0.5538,-0.2977,0.4567],[0.3604,-0.5865,-0.3838,0.1399,0.4149]],[0.139,-0.3621,-0.566,-0.1017,0.2067]]],"acc":0.9335216448794588,"recall":[0.991,0.951,0.998,0.562,0.985],"cm":[[8161,17,6,44,8],[69,1469,0,6,0],[4,0,1914,0,0],[822,2,0,1072,10],[24,0,0,0,1595]],"n":15223}};
 const NS=30,M0=1500,GPA=0.335,E0=1.45;
@@ -160,57 +371,54 @@ function nextSpeed(st){ // st:{v,mode,profile}
 
 const $=id=>document.getElementById(id);
 const CL=['#4ade80','#fbbf24','#fbbf24','#ff5b2e','#ff5b2e'];
-let sim=new Sim({Ta:30}),st={v:0,mode:1,profile:'city'},tps=8,playing=true,acc=0;
-let ser={V:[],T:[],H:[],S:[],fn:[],fa:[],ft:[]},alerts=[],lastCls=0,dead=false,coolHold=0;
-const probsEl=$('probs');probsEl.innerHTML=LABELS.map((l,i)=>`<div class="prob"><span>${l}</span><i><b id="pb${i}"></b></i><span id="pp${i}">0%</span></div>`).join('');
-function log(msg){alerts.unshift([sim.t,msg]);alerts=alerts.slice(0,30);$('log').innerHTML=alerts.map(a=>`<div><em>${fmtT(a[0])}</em>${a[1]}</div>`).join('')||''}
-function fmtT(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+'h'+String(m).padStart(2,'0')}
-function push(a,v){a.push(v);if(a.length>240)a.shift()}
-function draw(cv,lines,o){const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==w*d){cv.width=w*d;cv.height=h*d}
- const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);const pl=34,pb=o.band?14:4,pt=6,pr=4;
- c.strokeStyle='#222b35';c.fillStyle='#8D99A6';c.font='10px Space Grotesk';c.lineWidth=1;
- for(let k=0;k<=3;k++){const y=pt+(h-pt-pb)*k/3;c.beginPath();c.moveTo(pl,y);c.lineTo(w-pr,y);c.stroke();const val=o.max-(o.max-o.min)*k/3;c.fillText(val>=100?val.toFixed(0):val.toFixed(o.dec??1),0,y+3)}
- lines.forEach(L=>{const a=L.d;if(a.length<2)return;c.strokeStyle=L.c;c.lineWidth=L.w||1.6;if(L.dash)c.setLineDash([4,3]);else c.setLineDash([]);c.beginPath();
-  a.forEach((v,i)=>{const x=pl+(w-pl-pr)*i/Math.max(1,239),y=pt+(h-pt-pb)*(1-(Math.min(o.max,Math.max(o.min,v))-o.min)/(o.max-o.min));i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()});c.setLineDash([]);
- if(o.band&&ser.S.length){const bw=(w-pl-pr)/239;ser.S.forEach((s,i)=>{c.fillStyle=CL[s];c.fillRect(pl+bw*i,h-8,Math.ceil(bw)+.5,6)})}}
-function setStatus(p){const k=p.indexOf(Math.max(...p));p.forEach((v,i)=>{$('pb'+i).style.width=v*100+'%';$('pb'+i).style.background=i?'#ff5b2e':'#4ade80';$('pp'+i).textContent=Math.round(v*100)+'%'});return k}
 const ACT=['Simulated response: no action.','Simulated response: schedule a screw and oxide-layer check.','Simulated response: top up electrolyte.','Simulated response: let the stack cool, check pump and fan.','Simulated response: stop and inspect seals.'];
+let sim=new Sim({Ta:30}),st={v:0,mode:1,profile:'city'},tps=8,playing=true,acc=0,chart='fuel';
+let ser,alerts=[],lastCls=0,dead=false,cnt=0,cand=-1,shown=0,activeF=null;
+function resetSer(){ser={V:[],T:[],H:[],S:[],fn:[],fa:[],ft:[]}}resetSer();
+$('probs').innerHTML=LABELS.map((l,i)=>`<div class="prob"><span>${l}</span><i><b id="pb${i}"></b></i><span id="pp${i}">0%</span></div>`).join('');
+function fmtT(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+'h'+String(m).padStart(2,'0')}
+function log(msg){alerts.unshift([sim.t,msg]);alerts=alerts.slice(0,4);$('log').innerHTML=alerts.map(a=>`<div><em>${fmtT(a[0])}</em>${a[1]}</div>`).join('')}
+function push(a,v){a.push(v);if(a.length>240)a.shift()}
+const CH={fuel:{min:0,max:100,dec:0,band:0},V:{min:20,max:46,dec:0,band:1},T:{min:15,max:85,dec:0,band:1},H:{min:0,max:4000,dec:0,band:1}};
+const LG={fuel:[['#8D99A6','Charge count'],['#CFE3F2','True (sim)'],['#FF5B2E','Aevum AI']],V:[['#CFE3F2','Pack voltage (V)']],T:[['#FF5B2E','Temperature (°C)']],H:[['#fbbf24','Hydrogen (ppm)']]};
+function draw(){const cv=$('cv'),o=CH[chart],d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);const pl=34,pb=o.band?16:4,pt=6,pr=4;c.strokeStyle='#222b35';c.fillStyle='#8D99A6';c.font='11px Space Grotesk';c.lineWidth=1;
+ for(let k=0;k<=3;k++){const y=pt+(h-pt-pb)*k/3;c.beginPath();c.moveTo(pl,y);c.lineTo(w-pr,y);c.stroke();c.fillText(Math.round(o.max-(o.max-o.min)*k/3),0,y+4)}
+ const sets=chart==='fuel'?[{d:ser.fn,c:'#8D99A6',dash:1},{d:ser.ft,c:'#CFE3F2',w:3},{d:ser.fa,c:'#FF5B2E'}]:[{d:ser[chart],c:LG[chart][0][0]}];
+ sets.forEach(L=>{const a=L.d;if(a.length<2)return;c.strokeStyle=L.c;c.lineWidth=L.w||2;c.setLineDash(L.dash?[5,4]:[]);c.beginPath();a.forEach((v,i)=>{const x=pl+(w-pl-pr)*i/239,y=pt+(h-pt-pb)*(1-(Math.min(o.max,Math.max(o.min,v))-o.min)/(o.max-o.min));i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()});c.setLineDash([]);
+ if(o.band){const bw=(w-pl-pr)/239;ser.S.forEach((s,i)=>{c.fillStyle=CL[s];c.fillRect(pl+bw*i,h-9,Math.ceil(bw)+.5,6)})}
+ $('lg').innerHTML=LG[chart].map(l=>`<span style="--c:${l[0]}">${l[1]}</span>`).join('')+(o.band?'<span style="--c:#4ade80">AI status strip: green normal, amber/red flagged</span>':'')}
+function setProbs(p){p.forEach((v,i)=>{$('pb'+i).style.width=v*100+'%';$('pb'+i).style.background=i?'#ff5b2e':'#4ade80';$('pp'+i).textContent=Math.round(v*100)+'%'});return p.indexOf(Math.max(...p))}
+const nu=(id,v)=>{$(id).firstChild.nodeValue=v};
 var tick=function(){
  if(dead)return;
  const sp=nextSpeed(st);const m=sim.step(sp);
- if(sim.trueUsed()>=M0){dead=true;log('Anode used up. Swap in fresh aluminium.');$('stat').textContent='Swap needed';}
- const prev=sim.hist[Math.max(0,sim.hist.length-6)];
- const p=classify(MD,m,prev);let k0=setStatus(p);if(k0===window._c){window._n++}else{window._c=k0;window._n=1}
- let k=window._n>=3?k0:(window._k||0);if(sim.n<8)k=0;window._k=k;
+ if(sim.trueUsed()>=M0){dead=true;log('Anode used up. Swap in fresh aluminium.')}
+ const prev=sim.hist[Math.max(0,sim.hist.length-6)];const p=classify(MD,m,prev);const k0=setProbs(p);
+ if(k0===cand)cnt++;else{cand=k0;cnt=1}if(cnt>=3)shown=k0;if(sim.n<8)shown=0;const k=shown;
  const fa=fuelAI(MD,sim),fn=sim.coul/M0,ft=sim.trueUsed()/M0;
  const rn=rangeKm(sim,fn,sim.coul,sim.coul),ra=rangeKm(sim,fa,sim.coul,fa*M0),rt=rangeKm(sim,ft,sim.coul,sim.trueUsed());
- $('v').firstChild.nodeValue=(m.V*NS).toFixed(1);$('i').firstChild.nodeValue=m.I.toFixed(1);$('t').firstChild.nodeValue=m.T.toFixed(1);$('h2').firstChild.nodeValue=Math.round(m.H2);
- $('spd').textContent=sp>0?sp.toFixed(0)+' km/h':'Parked';$('tn').textContent='Ambient '+sim.Ta+' °C';$('lv').textContent='Electrolyte level '+m.L.toFixed(0)+'%';
- const set=(b,r,f,rg)=>{$(b).style.width=Math.max(0,(1-f)*100)+'%';$(r).textContent=rg.toFixed(0)+' km'};
- set('b1','r1',fn,rn);set('b2','r2',fa,ra);set('b3','r3',ft,rt);
- $('fuelbig').firstChild.nodeValue=((1-fa)*100).toFixed(0)+'%';
- if(k!==lastCls){log(k?LABELS[k]+' detected ('+Math.round(p[k]*100)+'%)':'Back to normal');lastCls=k}
- $('dot').style.background=$('dot').style.boxShadow=CL[k];$('dot').style.boxShadow='0 0 14px '+CL[k];
- if(!dead)$('stat').textContent=LABELS[k];$('stat2').textContent=ACT[k];
+ nu('v',(m.V*NS).toFixed(1));nu('i',m.I.toFixed(1));nu('t',m.T.toFixed(1));nu('h2',Math.round(m.H2));
+ $('spdtxt').textContent=(sp>0?'Riding at '+sp.toFixed(0)+' km/h':'Parked')+' · electrolyte level '+m.L.toFixed(0)+'%';
+ const set=(b,r,f,rg)=>{$(b).style.width=Math.max(0,(1-f)*100)+'%';$(r).textContent=rg.toFixed(0)+' km'};set('b1','r1',fn,rn);set('b2','r2',fa,ra);set('b3','r3',ft,rt);
+ $('fuelbig').textContent=Math.round((1-fa)*100)+'% of 1.5 kg';nu('rg',ra.toFixed(0));nu('rn',rn.toFixed(0));
+ if(k!==lastCls){log(k?LABELS[k]+' flagged (score '+Math.round(p[k]*100)+'%)':'Back to normal');lastCls=k}
+ $('dot').style.background=CL[k];$('dot').style.boxShadow='0 0 18px '+CL[k];$('stat').textContent=dead?'Swap needed':LABELS[k];$('stat2').textContent=dead?'The anode is used up.':ACT[k];
  push(ser.V,m.V*NS);push(ser.T,m.T);push(ser.H,m.H2);push(ser.S,k);push(ser.fn,(1-fn)*100);push(ser.fa,(1-fa)*100);push(ser.ft,(1-ft)*100);
- render();updFleet();
+ draw();updFleet();
 };
-function render(){draw($('cV'),[{d:ser.V,c:'#CFE3F2'}],{min:20,max:46,band:1,dec:0});draw($('cT'),[{d:ser.T,c:'#FF5B2E'}],{min:15,max:85,band:1,dec:0});draw($('cH'),[{d:ser.H,c:'#fbbf24'}],{min:0,max:4000,band:1,dec:0});
- draw($('cFuel'),[{d:ser.fn,c:'#8D99A6',dash:1},{d:ser.ft,c:'#CFE3F2',w:3},{d:ser.fa,c:'#FF5B2E',w:1.6}],{min:0,max:100,dec:0})}
 // fleet
-const fleet=[];const NAMES=['AV-01 Commuter','AV-02 Delivery','AV-03 Delivery','AV-04 Commuter','AV-05 Commuter','AV-06 Delivery'];
-const FF=[null,'buildup',null,'leak','cool',null];
-function mkFleet(){fleet.length=0;NAMES.forEach((n,i)=>{const s=new Sim({Ta:26+Math.random()*12,conc:5.5+Math.random()*1});const q={v:0,mode:1,profile:i%3==2?'highway':'city'};
- const pre=60+Math.floor(Math.random()*260);let j=0;for(;j<pre&&s.trueUsed()<M0*0.6;j++){s.step(nextSpeed(q));if(FF[i]&&j==pre-45)s.inject(FF[i])}if(FF[i]&&!s.fault)s.inject(FF[i]);for(let z=0;z<40&&s.trueUsed()<M0*0.8;z++)s.step(nextSpeed(q))
- fleet.push({n,s,q,i,res:null});evalF(fleet[i])})}
-function evalF(f){const s=f.s;const m=s.hist[s.hist.length-1],p=classify(MD,m,s.hist[Math.max(0,s.hist.length-6)]);const k=p.indexOf(Math.max(...p));const fa=fuelAI(MD,s);f.res={k,fa,rg:rangeKm(s,fa,s.coul,fa*M0)}}
-let fc=0;function updFleet(){fc++;if(fc%6)return;fleet.forEach(f=>{if(f.s.trueUsed()<M0*0.97){f.s.step(nextSpeed(f.q))}evalF(f)});
+const fleet=[];const NAMES=['AV-01 Commuter','AV-02 Delivery','AV-03 Delivery','AV-04 Commuter','AV-05 Commuter','AV-06 Delivery'];const FF=[null,'buildup',null,'leak','cool',null];
+function evalF(f){const s=f.s,m=s.hist[s.hist.length-1],p=classify(MD,m,s.hist[Math.max(0,s.hist.length-6)]);const k=p.indexOf(Math.max(...p)),fa=fuelAI(MD,s);f.res={k,fa,rg:rangeKm(s,fa,s.coul,fa*M0)}}
+function mkFleet(){fleet.length=0;NAMES.forEach((n,i)=>{const s=new Sim({Ta:26+Math.random()*12,conc:5.5+Math.random()});const q={v:0,mode:1,profile:i%3==2?'highway':'city'};
+ const pre=60+Math.floor(Math.random()*200);let j=0;for(;j<pre&&s.trueUsed()<M0*0.55;j++){s.step(nextSpeed(q));if(FF[i]&&j==pre-45)s.inject(FF[i])}if(FF[i]&&!s.fault)s.inject(FF[i]);for(let z=0;z<40&&s.trueUsed()<M0*0.7;z++)s.step(nextSpeed(q));
+ const f={n,s,q,res:null};evalF(f);fleet.push(f)})}
+let fc=0;function updFleet(){fc++;if(fc%6)return;fleet.forEach(f=>{if(f.s.trueUsed()<M0*0.93)f.s.step(nextSpeed(f.q));evalF(f)});
  const rows=fleet.slice().sort((a,b)=>(b.res.k?1:0)-(a.res.k?1:0)||a.res.rg-b.res.rg);
- $('fl').innerHTML=rows.map(f=>{const r=f.res,low=r.rg<30;const act=r.k>=3?'Flagged: inspect (simulated)':r.k?'Flagged: service (simulated)':low?'Swap at Station B, 2.4 km (illustrative)':'Keep riding';
-  return `<tr><td>${f.n}</td><td>${((1-r.fa)*100).toFixed(0)}%</td><td>${r.rg.toFixed(0)} km</td><td><span class="pill ${r.k>=3?'pb':r.k?'pw':'p0'}">${LABELS[r.k]}</span></td><td>${act}</td></tr>`}).join('')}
+ $('fl').innerHTML=rows.map(f=>{const r=f.res,low=r.rg<30;const act=r.k>=3?'Flagged: inspect (simulated)':r.k?'Flagged: service (simulated)':low?'Swap soon at Station B, 2.4 km (illustrative)':'Keep riding';
+ return `<div class="card"><h3>${f.n}<span class="pill ${r.k>=3?'pb':r.k?'pw':'p0'}">${LABELS[r.k]}</span></h3><div class="tiles"><div class="m"><small>FUEL LEFT</small><b>${Math.round((1-r.fa)*100)}<em>%</em></b></div><div class="m"><small>RANGE</small><b>${r.rg.toFixed(0)}<em>km</em></b></div></div><p>${act}</p></div>`}).join('')}
 // own data
 const SAMPLE=`18,1.02,41,0.1,210,92
-18,0.99,43,0.2,230,91
 30,0.62,44,0.2,240,90
 20,1.01,66,1.1,900,89
 20,1.00,78,1.4,1500,89
@@ -218,20 +426,23 @@ const SAMPLE=`18,1.02,41,0.1,210,92
 12,1.02,40,0.1,190,44`;
 $('csv').value=SAMPLE;$('smp').onclick=()=>$('csv').value=SAMPLE;
 $('run').onclick=()=>{const rows=$('csv').value.trim().split('\n').map(l=>l.split(/[,\s]+/).map(Number)).filter(r=>r.length>=6&&r.every(x=>!isNaN(x)));
- $('out').innerHTML=rows.map((r,i)=>{const m={I:r[0],V:r[1],T:r[2],H2:r[4],L:r[5]};const pv={T:r[2]-5*r[3]};const p=classify(MD,m,pv);const k=p.indexOf(Math.max(...p));
- return `<tr><td>${i+1}</td><td>${r.join(', ')}</td><td><span class="pill ${k>=3?'pb':k?'pw':'p0'}">${LABELS[k]}</span></td><td>${Math.round(p[k]*100)}%</td></tr>`}).join('')||'<tr><td colspan=4>No valid rows.</td></tr>'};
-// metrics
-(function(){const c=MD.clf,f=MD.fuel;$('metrics').innerHTML=`<li>Fuel used: average error <b>${(f.mae_ai*100).toFixed(1)}%</b> of the anode with the AI, <b>${(f.mae_naive*100).toFixed(1)}%</b> with coulomb counting alone.</li><li>Fault model: <b>${(c.acc*100).toFixed(1)}%</b> correct over ${c.n.toLocaleString()} held-out readings.</li><li>Per-state recall: ${LABELS.map((l,i)=>l+' '+Math.round(c.recall[i]*100)+'%').join(', ')}.</li>`})();
+ $('out').innerHTML=rows.map((r,i)=>{const p=classify(MD,{I:r[0],V:r[1],T:r[2],H2:r[4],L:r[5]},{T:r[2]-5*r[3]});const k=p.indexOf(Math.max(...p));return `<div class="rr"><code>${i+1}. ${r.join(', ')}</code><span><span class="pill ${k>=3?'pb':k?'pw':'p0'}">${LABELS[k]}</span> score ${Math.round(p[k]*100)}%</span></div>`}).join('')||'<p class="tiny">No valid rows.</p>'};
+(function(){const c=MD.clf,f=MD.fuel;$('metrics').innerHTML=`<li>Fuel used: average error <b>${(f.mae_ai*100).toFixed(1)}%</b> of the anode with the AI, <b>${(f.mae_naive*100).toFixed(1)}%</b> with charge counting alone.</li><li>Fault model: <b>${(c.acc*100).toFixed(1)}%</b> correct over ${c.n.toLocaleString()} held-out readings.</li><li>Per-state recall: ${LABELS.map((l,i)=>l+' '+Math.round(c.recall[i]*100)+'%').join(', ')}.</li><li>Scores are on the last 20% of simulated readings, held out from training. One run may straddle the split, so this is not a strict run-level holdout.</li>`})();
 // controls
+
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
-$('swap').onclick=()=>{const Ta=sim.Ta;sim=new Sim({Ta});dead=false;ser={V:[],T:[],H:[],S:[],fn:[],fa:[],ft:[]};alerts=[];lastCls=0;$('log').innerHTML='';log('Fresh anode loaded')};
-document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{tps=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b))});
-document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{st.profile=b.dataset.pf;document.querySelectorAll('[data-pf]').forEach(x=>x.classList.toggle('on',x===b))});
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f;if(f==='clear'){sim.clear();log('Fault cleared by technician')}else{sim.inject(f);log('Fault injected: '+b.textContent)}});
+$('swap').onclick=()=>{const Ta=sim.Ta;sim=new Sim({Ta});dead=false;resetSer();alerts=[];lastCls=0;shown=0;cand=-1;activeF=null;document.querySelectorAll('.fb').forEach(x=>x.classList.remove('act'));log('Fresh anode loaded')};
+document.querySelectorAll('#ride button').forEach(b=>b.onclick=()=>{st.profile=b.dataset.pf;document.querySelectorAll('#ride button').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('.fb').forEach(b=>b.onclick=()=>{sim.inject(b.dataset.f);activeF=b.dataset.f;document.querySelectorAll('.fb').forEach(x=>x.classList.toggle('act',x===b));log('Fault injected: '+b.querySelector('b').textContent)});
+$('clr').onclick=()=>{sim.clear();document.querySelectorAll('.fb').forEach(x=>x.classList.remove('act'));log('Fault fixed')};
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('spd').oninput=e=>{tps=[0,8,24,60][+e.target.value];$('spv').textContent=['','1x','3x','8x'][+e.target.value]};
 $('amb').oninput=e=>{sim.Ta=+e.target.value;$('ambv').textContent=e.target.value+' °C'};
 mkFleet();log('Fresh anode loaded');
-let last=performance.now();function loop(now){const dt=(now-last)/1000;last=now;if(playing){acc+=dt*tps;let n=0;while(acc>=1&&n<20){tick();acc--;n++}if(n>=20)acc=0}requestAnimationFrame(loop)}
 const QS=new URLSearchParams(location.search);if(QS.get('speed'))tps=+QS.get('speed');
-let nt=0;const _tick=tick;tick=function(){_tick();nt++;if(QS.get('inject')&&nt==+(QS.get('at')||150))sim.inject(QS.get('inject'))};
-for(let i=0;i<(+QS.get('pre')||40);i++)tick();requestAnimationFrame(loop);addEventListener('resize',render);
+let nt=0;const _t=tick;tick=function(){_t();nt++;if(QS.get('inject')&&nt==+(QS.get('at')||150)){sim.inject(QS.get('inject'));const b=document.querySelector(`.fb[data-f=${QS.get('inject')}]`);if(b)b.click()}};
+for(let i=0;i<(+QS.get('pre')||40);i++)tick();
+
+let last=performance.now();function loop(now){const dt=(now-last)/1000;last=now;if(playing){acc+=dt*tps;let n=0;while(acc>=1&&n<20){tick();acc--;n++}if(n>=20)acc=0}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);addEventListener('resize',draw);addEventListener('scroll',()=>{document.documentElement.style.setProperty('--p',scrollY/Math.max(1,document.body.scrollHeight-innerHeight))});
 </script></body></html>
